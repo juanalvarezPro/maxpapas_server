@@ -20,10 +20,14 @@ Route::middleware('auth:sanctum')->group(function() {
     Route::get('/pedidos/estado/{estadoId}', [PedidoController::class, 'pedidosPorEstado']);
     Route::put('/pedidos/update-pay/{pedido}', [PedidoController::class, 'updatePay']);
 
+    // Activar y desactivar productos (solo administradores)
+    Route::get('/admin/productos', [ProductoController::class, 'todos']);
+    Route::put('/productos/{producto}', [ProductoController::class, 'update']);
+
 });
 
 Route::apiResource('/categorias', CategoriaController::class);
-Route::apiResource('/productos', ProductoController::class);
+Route::apiResource('/productos', ProductoController::class)->only(['index', 'show']);
 Route::get('/productos/categoria/{categoriaId}', [ProductoController::class, 'productosPorCategoria']);
 Route::get('/detalle/{productoId}', [ProductoController::class, 'DetalleProducto']);
 
