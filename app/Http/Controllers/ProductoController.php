@@ -32,6 +32,18 @@ class ProductoController extends Controller
         return new ProductoCollection($productos);
     }
 
+    /**
+     * Todos los productos, también los desactivados y los ingredientes (papas, salsas...).
+     */
+    public function todos(Request $request)
+    {
+        abort_unless($request->user()->admin, 403, 'Solo un administrador puede ver esta lista');
+
+        return new ProductoCollection(
+            Producto::orderBy('categoria_id', 'ASC')->orderBy('id', 'ASC')->get()
+        );
+    }
+
     public function productosPorCategoria($categoriaId)
     {
         // Recuperar solo los productos de la categoría especificada
@@ -56,7 +68,8 @@ class ProductoController extends Controller
         $Producto = Producto::where('disponible', 1)
             ->where('id', $productoId)
             ->first();
-           $categoriasIncluidas = [];
+        abort_unless($Producto, 404, 'Este producto no está disponible');
+        $categoriasIncluidas = [];
         if ($Producto->id == $armaCombo) {
             $categoriasIncluidas = [$catAdiciones, $catSalsas, $catBebidas];
         } elseif ($Producto->necesita_papas == false) {
@@ -132,8 +145,11 @@ class ProductoController extends Controller
      */
     public function update(Request $request, Producto $producto)
     {
-        //
-        $producto->disponible = 0;
+        abort_unless($request->user()->admin, 403, 'Solo un administrador puede cambiar los productos');
+        $request->validate(['disponible' => 'sometimes|boolean']);
+
+        // Sin el campo se desactiva, como antes
+        $producto->disponible = $request->boolean('disponible');
         $producto->save();
         return [
             'producto' => $producto
